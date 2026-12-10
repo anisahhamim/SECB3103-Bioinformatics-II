@@ -1,4 +1,5 @@
 import csv
+import importlib.util
 import io
 import sys
 from pathlib import Path
@@ -7,8 +8,17 @@ import matplotlib.pyplot as plt
 import pandas as pd
 import streamlit as st
 
-sys.path.append(str(Path(__file__).parent / "ASSIGNMENT1_ANISAH"))
+ROOT_DIR = Path(__file__).parent.parent
+
+sys.path.append(str(ROOT_DIR / "ASSIGNMENT1_ANISAH"))
 from app import render_assignment1_page
+
+# Load Lab 1 & 2 module from LAB1&LAB2/lab2-NUR_ANISAH.py
+_lab_path = ROOT_DIR / "LAB1&LAB2" / "lab2-NUR_ANISAH.py"
+_lab_spec = importlib.util.spec_from_file_location("lab1_2_module", _lab_path)
+_lab_mod = importlib.util.module_from_spec(_lab_spec)
+_lab_spec.loader.exec_module(_lab_mod)
+render_labs1_and_2_page = _lab_mod.render_labs1_and_2_page
 
 from pmf_engine import (
     MassIndex,
@@ -39,6 +49,7 @@ with st.sidebar:
         "Select Module:",
         [
             "Assignment 1: PPI Conservation (RAD51)",
+            "Lab 1 & 2: Protein Analysis & Alignment",
             "Lab: EmeraldPMF Protein Identification",
         ],
     )
@@ -48,10 +59,13 @@ if active_module == "Assignment 1: PPI Conservation (RAD51)":
     render_assignment1_page()
     st.stop()
 
+if active_module == "Lab 1 & 2: Protein Analysis & Alignment":
+    render_labs1_and_2_page()
+    st.stop()
+
 # ==========================================
 # EARLIER LAB: EMERALD PMF
 # ==========================================
-# Custom Emerald CSS styling
 st.markdown(
     """
     <style>
